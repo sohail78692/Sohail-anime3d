@@ -59,7 +59,7 @@ Then open http://localhost:5178.
 
 ## Hosting
 
-The site runs on Cloudflare Pages. Build command `npm run build:web`, output folder `dist-web`.
+The site runs on Cloudflare Pages, which builds and publishes every push to `main`. Build command `npm run build:web`, output folder `dist-web`.
 
 ## Lighthouse
 
