@@ -1,0 +1,10 @@
+import { createServer } from 'vite'; import path from 'path';
+const root = path.resolve(import.meta.dirname, '../..'), srv = await createServer({ root, configFile: false, server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true }, appType: 'custom', logLevel: 'error' });
+const m = await srv.ssrLoadModule('/src/character/parts/hair.ts'), S = await srv.ssrLoadModule('/src/character/spec.ts'), g = m.buildHair().geo, seen = new Map();
+for (let i = 0; i < g.count; i++) { const [x, y, z] = [0, 1, 2].map((j) => (g.p[i * 3 + j] - S.CHIN[j]) / S.H); if (Math.abs(x) > 0.22 && z > -0.12 && z < 0.3 && y < 0.53) { const k = g.c[i * 3 + 2].toFixed(5); const e = seen.get(k) ?? [0, 0, 0, 0, i]; e[0]++; e[1] += x; e[2] += y; e[3] += z; seen.set(k, e); } }
+const hi = new Map(); for (let i = 0; i < g.count; i++) { const [x, y, z] = [0, 1, 2].map((j) => (g.p[i * 3 + j] - S.CHIN[j]) / S.H); if (y > 1.13) { const k = g.c[i * 3 + 2].toFixed(5), e = hi.get(k); if (!e || y > e[1]) hi.set(k, [x, y, z, i, g.uv[i * 2 + 1]]); } }
+for (const [k, e] of [...hi].sort((a, b) => b[1][1] - a[1][1]).slice(0, 14)) console.log('high', k, e.map((q) => +q.toFixed(2)).join(' '), 'pale', g.c[e[3] * 3 + 1].toFixed(2));
+for (const [k, e] of seen) console.log('rnd', k, 'n', e[0], 'xyz', (e[1] / e[0]).toFixed(2), (e[2] / e[0]).toFixed(2), (e[3] / e[0]).toFixed(2), 'pale', g.c[e[4] * 3 + 1].toFixed(2), 'first vertex', e[4], '/', g.count);
+const W = new Map(); for (let i = 0; i + 4 < g.count; i++) if (g.uv[i * 2] === 0 && g.uv[i * 2 + 8] === 1 && g.c[i * 3 + 1] > 0.2) { const q = [0, 1, 2].map((j) => (g.p[i * 3 + j] - S.CHIN[j]) / S.H), w = Math.hypot(...[0, 1, 2].map((j) => g.p[i * 3 + j] - g.p[i * 3 + 12 + j])) / S.H, k = g.c[i * 3 + 2].toFixed(5), e = W.get(k); if (q[1] > 0.95 && (!e || w > e[0])) W.set(k, [w, ...q, g.c[i * 3 + 1], i]); }
+for (const [k, e] of [...W].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14)) console.log("wide pale", k, e.map((q) => +q.toFixed(2)).join(" "));
+process.exit(0);
